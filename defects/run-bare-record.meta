@@ -1,0 +1,6 @@
+id=run-bare-record
+class=security
+found=0.1.0 audit (shared search_path check), 2026-12-28
+fixed=0.1.0
+test=test/02_lookalike.sql
+detail=The committing procedure declares a bare record variable, so a temporary type named record takes its place.

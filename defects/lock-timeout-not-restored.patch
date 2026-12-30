@@ -1,0 +1,10 @@
+--- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.856752401 +0000
++++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.876867839 +0000
+@@ -348,7 +348,6 @@
+           FROM @extschema@.corruption_scope_classify(v_err_state, v_err_msg) k;
+         v_sqlstate := v_err_state;
+     END;
+-    PERFORM set_config('lock_timeout', v_old_lock_timeout, true);
+   END IF;
+ 
+   v_check := replace(v_check, '_unique', '');

@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.739767804 +0000
++++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.760648312 +0000
+@@ -654,7 +654,7 @@
+ SET search_path = pg_catalog, pg_temp
+ AS $fn$
+ BEGIN
+-    IF p_checksums <> 'on' THEN
++    IF false THEN
+       state := 'not established';
+       evidence := 'data checksums are off, so damaged pages are not counted';
+       next_step := 'pg_config_risk explains how to turn checksums on (an offline step).';

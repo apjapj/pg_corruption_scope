@@ -1,0 +1,6 @@
+id=classify-quoted-path
+class=diagnose
+found=0.1.0 build, 2026-12-28
+fixed=0.1.0
+test=test/01_classify.sql
+detail=The block number is lost when PG 18 quotes the relation path.

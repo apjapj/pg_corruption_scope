@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.827482284 +0000
++++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.847275828 +0000
+@@ -578,7 +578,7 @@
+       evidence := 'database 0 means a shared catalog file (global/...), whose tablespace is 1664';
+       RETURN NEXT; RETURN;
+     END IF;
+-  ELSIF database <> v_db THEN
++  ELSIF false THEN
+     evidence := format('the file belongs to database %s, not to this one (%s, %s); a file number means nothing outside its own database',
+                        coalesce((SELECT quote_ident(d.datname) FROM pg_database d WHERE d.oid = database), 'OID ' || database),
+                        current_database(), v_db);
