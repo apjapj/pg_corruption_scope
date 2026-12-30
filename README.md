@@ -2,6 +2,8 @@
 
 **What is damaged, and how far does it go?**
 
+![Terminal output of pg_corruption_scope on PostgreSQL 18: after a checksum failure in the log, amcheck finds block 5 of public.orders damaged and nothing in its indexes or TOAST table, and the next step says nothing was changed.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_corruption_scope.png)
+
 A checksum failure or an `invalid page` error tells you that something is broken. PostgreSQL counts
 the failed reads per database, and the server log names one file and one block, but nothing says
 which tables and indexes are affected, which of them were ever verified, or when.
