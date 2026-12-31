@@ -1,0 +1,6 @@
+id=mismatch-called-read-failure
+class=diagnose
+found=2026-12-31 0.2.0 build
+fixed=0.2.0
+test=test/01_classify.sql
+detail=An index that does not match its table, with intact pages, is not described as a page read failure.

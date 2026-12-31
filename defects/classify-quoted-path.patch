@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -79,7 +79,7 @@
+     END,
+     CASE
+       WHEN k.mismatch THEN NULL
+-      WHEN p_sqlstate IN ('XX001', 'XX002') AND p_message ~ 'block [0-9]+'
++      WHEN p_sqlstate IN ('XX001', 'XX002') AND p_message ~ 'block [0-9]+ of relation [a-z]'
+         THEN ARRAY[substring(p_message FROM 'block ([0-9]+)')::bigint]
+     END,
+     CASE

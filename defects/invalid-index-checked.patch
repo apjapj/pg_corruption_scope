@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -303,7 +303,7 @@
+   ELSIF NOT v_permitted THEN
+     v_state := 'not permitted';
+     v_detail := format('the caller lacks EXECUTE on %s', v_sig);
+-  ELSIF c.relkind = 'i' AND NOT (v_indisvalid AND v_indisready) THEN
++  ELSIF false THEN
+     v_state := 'not established';
+     v_detail := 'the index is not valid or not ready (for example a failed CREATE INDEX CONCURRENTLY); amcheck refuses it';
+   ELSIF v_recovery AND p_parent_check THEN

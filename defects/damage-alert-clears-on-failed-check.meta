@@ -1,0 +1,6 @@
+id=damage-alert-clears-on-failed-check
+class=detect
+found=2026-12-31 0.2.0 build
+fixed=0.2.0
+test=test/04_alerts.sql
+detail=A check that could not run does not clear a damage alert.

@@ -1,0 +1,28 @@
+# PGXN distribution metadata that is not generated from the release.
+#
+# The release fields (name, version, abstract, provides) come from the .control file and the tag.
+# These stable identity fields are reviewed once and reused by every release.
+maintainer = "Piotr Adamiak <maintainer@slonik.vip>"
+license = "postgresql"
+postgresql = "14.0.0"
+release_status = "stable"
+# Shown in PGXN's tag cloud and used by its topic search.
+tags = ["corruption", "amcheck", "checksums", "data integrity", "verification", "diagnostics"]
+
+[resources]
+homepage = "https://github.com/apjapj/pg_corruption_scope"
+bugtracker = "https://github.com/apjapj/pg_corruption_scope/issues"
+repository = "https://github.com/apjapj/pg_corruption_scope.git"
+web = "https://github.com/apjapj/pg_corruption_scope"
+
+# What PGXN lists as documentation. Source, test and CI files stay in the archive for people who
+# build and test from it, but are hidden from the documentation list.
+[no_index]
+directory = ["ci", "defects", "scripts", "test", "docs"]
+
+# Internal CI pieces that reach neither the public repository nor the PGXN archive.
+[archive]
+leave_out = [
+  "ci/replication.sh",
+  "scripts/check-release-tag.sh",
+]

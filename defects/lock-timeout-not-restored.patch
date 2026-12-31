@@ -1,0 +1,10 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -370,7 +370,6 @@
+           FROM @extschema@.corruption_scope_classify(v_err_state, v_err_msg, v_check) k;
+         v_sqlstate := v_err_state;
+     END;
+-    PERFORM set_config('lock_timeout', v_old_lock_timeout, true);
+   END IF;
+ 
+   v_check := replace(v_check, '_unique', '');

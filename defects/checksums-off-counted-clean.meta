@@ -1,0 +1,6 @@
+id=checksums-off-counted-clean
+class=diagnose
+found=0.1.0 build, 2026-12-28
+fixed=0.1.0
+test=test/01_summary.sql
+detail=With checksums off, a NULL counter is reported as nothing found.

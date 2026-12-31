@@ -1,0 +1,6 @@
+id=run-unqualified-clock
+class=security
+found=0.1.0 audit (CS-5), 2026-12-28
+fixed=0.1.0
+test=test/02_lookalike.sql
+detail=The committing procedure calls clock_timestamp() without a schema, so a look-alike earlier in the caller's search_path runs in its place.
