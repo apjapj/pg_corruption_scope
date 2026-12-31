@@ -32,9 +32,10 @@ GRANT EXECUTE ON PROCEDURE corruption_scope_run(bigint, integer, boolean, text, 
 GRANT EXECUTE ON FUNCTION corruption_scope_check(regclass, boolean, boolean, boolean, boolean, text),
                           corruption_scope_check_one(oid, bigint, boolean, boolean, boolean, boolean, text),
                           corruption_scope_targets(regclass), corruption_scope_amcheck(),
-                          corruption_scope_classify(text, text),
+                          corruption_scope_classify(text, text, text),
                           corruption_scope_next_step(text, "char", oid, text, text),
-                          corruption_scope_queue(), corruption_scope_prune(interval)
+                          corruption_scope_queue(), corruption_scope_prune(interval),
+                          corruption_scope_collation_risk()
       TO cs_test_runner;
 GRANT SELECT, INSERT, DELETE ON corruption_scope_history TO cs_test_runner;
 GRANT USAGE ON SEQUENCE corruption_scope_run_seq TO cs_test_runner;
@@ -45,7 +46,8 @@ GRANT USAGE ON SCHEMA public TO cs_test_reader;
 GRANT EXECUTE ON FUNCTION corruption_scope(integer),
                           corruption_scope_checksum_state(text, bigint, timestamptz, timestamptz),
                           corruption_scope_amcheck(), corruption_scope_queue(),
-                          corruption_scope_next_step(text, "char", oid, text, text)
+                          corruption_scope_next_step(text, "char", oid, text, text),
+                          corruption_scope_collation_risk()
       TO cs_test_reader;
 GRANT SELECT ON corruption_scope_history TO cs_test_reader;
 
@@ -54,7 +56,7 @@ CALL corruption_scope_run(budget_bytes => pg_size_bytes('50 MB'), budget_seconds
 CREATE TEMP TABLE cs_g_check AS SELECT * FROM corruption_scope_check('cs_grant_t');
 RESET ROLE;
 
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT ok((SELECT count(*) FROM corruption_scope_history WHERE relname = 'public.cs_grant_t' AND state = 'nothing found') > 0,
           'runner: the nightly run checks a table it has no SELECT on');
@@ -75,6 +77,8 @@ SELECT is((SELECT state FROM cs_g_sum WHERE item = 'verification coverage'), 'in
           'reader: the summary sees the runner''s history');
 SELECT is((SELECT count(*)::int FROM cs_g_sum WHERE item = 'amcheck'), 0,
           'reader: no amcheck complaint while checks are being recorded by the runner');
+SELECT ok((SELECT state FROM cs_g_sum WHERE item = 'collation versions') <> 'not permitted',
+          'reader: the INSTALL.md grants include the collation reader');
 
 SET ROLE cs_test_reader;
 SELECT throws_ok($$SELECT * FROM corruption_scope_check('cs_grant_t')$$, '42501', NULL,

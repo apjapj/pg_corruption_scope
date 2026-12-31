@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -1347,7 +1347,7 @@
+          WHERE h.relid = a.relid
+          ORDER BY h.finished_at DESC, h.id DESC
+          LIMIT 1;
+-        IF v_state = 'nothing found' THEN
++        IF v_state <> 'damaged' THEN
+           v_reason := 'a later check found nothing';
+         END IF;
+       END IF;

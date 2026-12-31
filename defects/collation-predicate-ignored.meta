@@ -1,0 +1,6 @@
+id=collation-predicate-ignored
+class=diagnose
+found=2026-12-31 0.2.0 build
+fixed=0.2.0
+test=test/03_mismatch_collation.sql
+detail=An index whose predicate names a changed collation is listed as at risk.

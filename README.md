@@ -23,10 +23,12 @@ ever says a relation is healthy: amcheck can show damage, never prove its absenc
 
 | Function | What it answers | Runs amcheck? |
 | --- | --- | --- |
-| `corruption_scope(window_days)` | checksum failures per database, settings that hide damage, recorded damage, verification coverage | no |
+| `corruption_scope(window_days)` | checksum failures per database, settings that hide damage, recorded damage, verification coverage, indexes at risk from a collation version change | no |
 | `corruption_scope_check(target, ...)` | checks a table with its TOAST table and indexes, an index with its table, or a partitioned table through its leaves; records each result | yes |
 | `corruption_scope_locate(database, tablespace, filenode, fork, block)` | which relation the numbers from a log line point at; stores nothing | no |
-| `CALL corruption_scope_run(budget_bytes, budget_seconds, ...)` | the nightly rotation: damaged relations first, then never checked, then oldest | yes |
+| `CALL corruption_scope_run(budget_bytes, budget_seconds, ...)` | the nightly rotation: damaged relations first, then indexes at risk from a collation change, then never checked, then oldest | yes |
+| `corruption_scope_collation_risk()` | (0.2.0) after an operating system or ICU upgrade: the indexes whose collation version changed, with the check, the rebuild and the refresh to run | no |
+| `corruption_scope_notify()`, `corruption_scope_notify_resolved()` | (0.2.0) family alerts on the `corruption_scope` channel: new failed page reads per database, and newly recorded damage ([docs/alerting.md](docs/alerting.md)) | no |
 | `corruption_scope_queue()` | the order the next run would use | no |
 | `corruption_scope_prune(older_than)` | removes history older than 90 days by default | no |
 
@@ -34,6 +36,10 @@ The checks are amcheck's: `verify_heapam` for tables, TOAST tables, materialized
 (sequences from PostgreSQL 15), `bt_index_check` for B-tree indexes (`bt_index_parent_check` only when
 asked for by name, because it blocks writes), and `gin_index_check` on PostgreSQL 18 and later. GiST,
 SP-GiST, BRIN and hash indexes have no amcheck check and are reported as not established.
+
+An index that no longer matches its table while every page reads cleanly (a collation change, a
+function marked IMMUTABLE that is not) is reported as damaged with that reason, not as a page that
+failed when read; `heapallindexed => true` is the check that finds it.
 
 ## Quick start
 

@@ -1,6 +1,6 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.827482284 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.847275828 +0000
-@@ -578,7 +578,7 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -792,7 +792,7 @@
        evidence := 'database 0 means a shared catalog file (global/...), whose tablespace is 1664';
        RETURN NEXT; RETURN;
      END IF;

@@ -48,9 +48,10 @@ GRANT EXECUTE ON PROCEDURE corruption_scope_run(bigint, integer, boolean, text, 
 GRANT EXECUTE ON FUNCTION corruption_scope_check(regclass, boolean, boolean, boolean, boolean, text),
                           corruption_scope_check_one(oid, bigint, boolean, boolean, boolean, boolean, text),
                           corruption_scope_targets(regclass), corruption_scope_amcheck(),
-                          corruption_scope_classify(text, text),
+                          corruption_scope_classify(text, text, text),
                           corruption_scope_next_step(text, "char", oid, text, text),
-                          corruption_scope_queue(), corruption_scope_prune(interval)
+                          corruption_scope_queue(), corruption_scope_prune(interval),
+                          corruption_scope_collation_risk()
       TO corruption_check;
 GRANT SELECT, INSERT, DELETE ON corruption_scope_history TO corruption_check;   -- DELETE is the 90-day prune
 GRANT USAGE ON SEQUENCE corruption_scope_run_seq TO corruption_check;
@@ -65,10 +66,30 @@ GRANT USAGE ON SCHEMA public TO corruption_read;
 GRANT EXECUTE ON FUNCTION corruption_scope(integer),
                           corruption_scope_checksum_state(text, bigint, timestamptz, timestamptz),
                           corruption_scope_amcheck(), corruption_scope_queue(),
-                          corruption_scope_next_step(text, "char", oid, text, text)
+                          corruption_scope_next_step(text, "char", oid, text, text),
+                          corruption_scope_collation_risk()
       TO corruption_read;
 GRANT SELECT ON corruption_scope_history TO corruption_read;
 ```
+
+`corruption_scope_collation_risk()` is new in 0.2.0. A role granted the 0.1.0 list keeps working
+after `ALTER EXTENSION pg_corruption_scope UPDATE`: the summary's "collation versions" row says
+"not permitted" and the nightly order leaves the collation step out until the grant is added.
+
+The alerts (0.2.0) run on the primary, from cron after the nightly run, as a role with:
+
+```sql
+CREATE ROLE corruption_alert LOGIN;
+GRANT USAGE ON SCHEMA public TO corruption_alert;
+GRANT EXECUTE ON FUNCTION corruption_scope_notify(interval), corruption_scope_notify_resolved(interval),
+                          corruption_scope_finding(text, text)
+      TO corruption_alert;
+GRANT SELECT ON corruption_scope_history TO corruption_alert;
+GRANT SELECT, INSERT, UPDATE, DELETE ON corruption_scope_alert TO corruption_alert;
+```
+
+`pg_stat_database`'s checksum counters are readable by every role. See `docs/alerting.md` for what
+alerts and the payloads.
 
 The summary includes pg_config_risk's corruption rows only if the reading role may call
 `config_risk()`. Without that grant the row says "not permitted"; nothing else changes.

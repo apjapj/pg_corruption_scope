@@ -1,9 +1,9 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.769078846 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.789431568 +0000
-@@ -63,7 +63,7 @@
-       ELSE 'not established'
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -79,7 +79,7 @@
      END,
      CASE
+       WHEN k.mismatch THEN NULL
 -      WHEN p_sqlstate IN ('XX001', 'XX002') AND p_message ~ 'block [0-9]+'
 +      WHEN p_sqlstate IN ('XX001', 'XX002') AND p_message ~ 'block [0-9]+ of relation [a-z]'
          THEN ARRAY[substring(p_message FROM 'block ([0-9]+)')::bigint]

@@ -1,6 +1,6 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.797902863 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.817995345 +0000
-@@ -281,7 +281,7 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -303,7 +303,7 @@
    ELSIF NOT v_permitted THEN
      v_state := 'not permitted';
      v_detail := format('the caller lacks EXECUTE on %s', v_sig);

@@ -1,6 +1,6 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 16:21:50.220644301 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 16:21:50.221658192 +0000
-@@ -518,7 +518,7 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -718,7 +718,7 @@
  -- or the gap before the pin is looked up in the caller's path; the operators all run after the pin (test/02_lookalike.sql).
  DECLARE
    v_caller_path pg_catalog.text := pg_catalog.current_setting('search_path');

@@ -13,7 +13,7 @@ GRANT SELECT ON cs_perm TO cs_checker;
 GRANT EXECUTE ON FUNCTION corruption_scope_check(regclass, boolean, boolean, boolean, boolean, text),
                          corruption_scope_check_one(oid, bigint, boolean, boolean, boolean, boolean, text),
                          corruption_scope_targets(regclass), corruption_scope_amcheck(),
-                         corruption_scope_classify(text, text),
+                         corruption_scope_classify(text, text, text),
                          corruption_scope_next_step(text, "char", oid, text, text),
                          corruption_scope(integer), corruption_scope_queue(),
                          corruption_scope_checksum_state(text, bigint, timestamptz, timestamptz)
@@ -21,7 +21,7 @@ GRANT EXECUTE ON FUNCTION corruption_scope_check(regclass, boolean, boolean, boo
 GRANT SELECT, INSERT ON corruption_scope_history TO cs_checker;
 GRANT USAGE ON SEQUENCE corruption_scope_run_seq TO cs_checker;
 
-SELECT plan(8);
+SELECT plan(10);
 
 SET LOCAL ROLE cs_checker;
 SELECT is((SELECT state FROM corruption_scope_check('cs_perm') WHERE object = 'public.cs_perm'), 'not permitted',
@@ -39,6 +39,11 @@ SELECT is((SELECT state FROM corruption_scope_check('cs_perm') WHERE object = 'p
           'with the grant, the same role checks the table');
 SELECT is((SELECT count(*)::int FROM corruption_scope() WHERE item = 'amcheck'), 0,
           'with the grants, the summary has no amcheck complaint');
+-- A role granted only the 0.1.0 functions: the 0.2.0 collation row says so, the order still works.
+SELECT is((SELECT state FROM corruption_scope() WHERE item = 'collation versions'), 'not permitted',
+          'without EXECUTE on the collation reader the summary row is not permitted, not an error');
+SELECT ok((SELECT count(*) FROM corruption_scope_queue()) > 0,
+          'and the nightly order still comes out without it');
 RESET ROLE;
 
 -- amcheck in a schema whose name holds a dot (CS-3)

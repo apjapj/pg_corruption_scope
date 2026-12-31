@@ -1,6 +1,6 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.739767804 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:16:48.760648312 +0000
-@@ -654,7 +654,7 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -868,7 +868,7 @@
  SET search_path = pg_catalog, pg_temp
  AS $fn$
  BEGIN

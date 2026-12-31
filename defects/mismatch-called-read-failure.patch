@@ -1,0 +1,11 @@
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -69,7 +69,7 @@
+ AS $fn$
+   WITH k AS (
+     SELECT p_sqlstate = 'XX001' AND coalesce(p_check, '') LIKE 'bt\_index%'
+-           AND coalesce(p_message, '') ~ '\([0-9]+,[0-9]+\)' AS mismatch
++           AND false AS mismatch
+   )
+   SELECT
+     CASE
