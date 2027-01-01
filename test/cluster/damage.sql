@@ -3,7 +3,7 @@
 \set ON_ERROR_STOP 1
 SET client_min_messages = error;
 
-SELECT plan(14);
+SELECT plan(18);
 
 CREATE TEMP TABLE r AS SELECT * FROM corruption_scope_check('cs_small');
 
@@ -34,6 +34,17 @@ BEGIN
 END $$;
 SELECT is((SELECT state FROM corruption_scope() WHERE item = 'checksum failures: postgres'), 'damaged',
           'the checksum counter row for this database is damaged');
+
+-- 0.2.0 alerts: one for the failed reads in this database, one for each damaged relation.
+SELECT is(corruption_scope_notify(), 3::bigint, 'the alerts: checksum failures in this database and two damaged relations');
+SELECT is((SELECT string_agg(alert || ':' || CASE WHEN relid IS NULL THEN object ELSE relid::regclass::text END, ','
+                            ORDER BY alert, CASE WHEN relid IS NULL THEN object ELSE relid::regclass::text END)
+             FROM corruption_scope_alert),
+          'checksum failures:postgres,relation damaged:cs_small,relation damaged:cs_small_v',
+          'one standing alert each');
+SELECT is(corruption_scope_notify(), 0::bigint, 'nothing is sent twice while the counter has not doubled');
+SELECT is(corruption_scope_finding('bt_index_check', (SELECT detail FROM r WHERE object = 'public.cs_small_v')),
+          'page failed verification when read', 'a damaged index page is a page read failure, not an index mismatch');
 
 SELECT is((SELECT relation FROM corruption_scope_locate(:db, 0, :heap_fn, 'main', 5)), 'public.cs_small',
           'the logged numbers locate the damaged table');

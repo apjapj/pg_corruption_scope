@@ -1,5 +1,5 @@
 # pg_corruption_scope extension
 comment = 'What is damaged, and how far does it go?'
-default_version = '0.1.0'
+default_version = '0.2.0'
 relocatable = false
 trusted = false

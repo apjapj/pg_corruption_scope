@@ -1,5 +1,5 @@
 EXTENSION = pg_corruption_scope
-DATA      = pg_corruption_scope--0.1.0.sql
+DATA      = pg_corruption_scope--0.2.0.sql pg_corruption_scope--0.1.0--0.2.0.sql previous/pg_corruption_scope--0.1.0.sql
 PGFILEDESC = "pg_corruption_scope - what is damaged, and how far does it go"
 
 PG_CONFIG = pg_config

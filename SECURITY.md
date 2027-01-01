@@ -4,7 +4,8 @@
 
 | Version | Supported | Why |
 |---|---|---|
-| 0.1.0 | **yes** | the current tree; the tag decision is still pending |
+| 0.2.0 | **yes** | the current release; tells an index that does not match its table from a failed page read, lists indexes at risk after a collation version change, and adds alerts; every function pins `search_path` |
+| 0.1.0 | yes, by updating | the first release; update with `ALTER EXTENSION pg_corruption_scope UPDATE` |
 
 Fixes are made on `main` and released as a new version. Released tags are not edited.
 

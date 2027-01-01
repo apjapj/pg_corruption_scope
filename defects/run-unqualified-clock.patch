@@ -1,8 +1,8 @@
---- a/pg_corruption_scope--0.1.0.sql	2026-12-28 14:55:34.548940316 +0000
-+++ b/pg_corruption_scope--0.1.0.sql	2026-12-28 14:55:34.574742087 +0000
-@@ -514,7 +514,7 @@
- DECLARE
-   q record;
+--- a/pg_corruption_scope--0.2.0.sql
++++ b/pg_corruption_scope--0.2.0.sql
+@@ -720,7 +720,7 @@
+   v_caller_path pg_catalog.text := pg_catalog.current_setting('search_path');
+   q pg_catalog.record;
    v_run pg_catalog.int8;
 -  v_start pg_catalog.timestamptz := pg_catalog.clock_timestamp();
 +  v_start pg_catalog.timestamptz := clock_timestamp();

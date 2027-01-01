@@ -1,7 +1,8 @@
 # pg_corruption_scope: design note
 
 **Status: design approved 2026-12-28 (extension, part of the family; history from 0.1.0, kept 90 days;
-log input by typed numbers only). 0.1.0 is under review; not released.**
+log input by typed numbers only). 0.1.0 released 2026-12-30. 0.2.0 (built 2026-12-31) adds the
+collation-risk list, family alerts and the index-mismatch fix; see "0.2.0" below.**
 
 ## The question
 
@@ -20,7 +21,8 @@ Every result is one of: **damaged** (a check or a recorded checksum failure poin
 **nothing found** (a named check ran to the end with named options and raised nothing; never
 shortened to ok), **not established** (not checked, no check exists, or the check could not run;
 always with the reason), **not permitted** (the caller lacks `EXECUTE` on the amcheck function) and
-**not installed**. Summary rows that are evidence rather than a result use **info**. No row, summary
+**not installed**. From 0.2.0, **at risk**: an index uses a collation whose version changed since it was
+recorded; no check has shown damage. Summary rows that are evidence rather than a result use **info**. No row, summary
 or exit code says healthy: amcheck can only prove the presence of corruption.
 
 ## What 0.1.0 contains
@@ -73,8 +75,8 @@ the lock when a check timed out) and a pg_upgrade_ready coverage row are later. 
 
 ## Out of 0.1.0
 
-Alerts (0.2.0), reading log files, recording standby results, block-range splitting of very large
-tables in the rotation, pg_visibility checks, collation-drift priority, a background worker.
+Reading log files, recording standby results, block-range splitting of very large tables in the
+rotation, pg_visibility checks, a background worker. (Alerts and collation-drift priority came in 0.2.0.)
 
 Planned for 0.2.0:
 
@@ -84,6 +86,36 @@ Planned for 0.2.0:
   lock through pg_lock_tree's `lock_tree_backend()`, where it is installed.
 - **Damage the upgrade would copy**: pg_upgrade copies data files as they are, so pg_upgrade_ready can
   read `corruption_scope()` and list damaged or never-verified relations before an upgrade.
+
+## 0.2.0
+
+**Index mismatch is not a page read failure.** XX001 (`data_corrupted`) comes from the buffer manager
+when a page fails verification as it is read, and from amcheck's B-tree check with heapallindexed
+when a table row has no matching index entry (verify_nbtree.c, `bt_tuple_present_callback`, the same
+on the 14 to 19 branches). Every other amcheck B-tree finding is XX002. The classifier tells the two
+XX001 sources apart by the check that raised the error (a B-tree check) and by the tuple address
+`(block,offset)` only the heapallindexed message carries; a page read failure names a block and a
+file path. Neither depends on the message wording, which `lc_messages` may translate. Both stay
+**damaged**. A mismatch's next step says that REINDEX alone does not cure an index on a falsely
+IMMUTABLE function or a changed collation.
+
+**Collation risk.** `corruption_scope_collation_risk()` compares `pg_collation.collversion` with
+`pg_collation_actual_version()`, and from PostgreSQL 15 `pg_database.datcollversion` with
+`pg_database_collation_actual_version()` for the database default. PostgreSQL 14 records no version
+for the database default collation; that is one `not established` row. Indexes are matched through
+`pg_index.indcollation` and through collations named in an expression or predicate (`pg_depend`); a
+predicate that compares text under the default collation without naming it is not recorded by the
+server and not listed. It prints the check (heapallindexed), `REINDEX INDEX CONCURRENTLY` and the
+refresh, in that order. The nightly order checks at-risk indexes right after damaged relations until
+each has been checked clean in the last 7 days. A role granted only the 0.1.0 functions keeps
+working: the summary row says `not permitted` and the order leaves the step out.
+
+**Alerts.** Two, on the family contract: `checksum failures` per database (onset on a failed read in
+the window, escalation on each doubling of the counter, clear after a quiet window or a counter reset)
+and `relation damaged` (binary, from the latest recorded check; clear on a later clean check or when
+the relation is gone). As planned above, a payload carries the kind, a count and the relation's OID,
+never its name. The two other 0.2.0 ideas above (who blocked a check, damage the upgrade would copy)
+are not in this release.
 
 ## Not established yet
 
